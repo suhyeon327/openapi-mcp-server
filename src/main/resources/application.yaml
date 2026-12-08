@@ -1,0 +1,15 @@
+
+spring:
+  application:
+    name: swagger-mcp-server
+
+  ai:
+    mcp:
+      server:
+        name: swagger-mcp-server
+        version: 0.0.1
+        stdio: true
+
+logging:
+  file:
+    name: ./logs/mcp-server.log
