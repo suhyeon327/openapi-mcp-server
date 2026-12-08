@@ -19,3 +19,7 @@ logging:
     name: ./logs/mcp-server.log
   pattern:
     console: ""
+
+swagger:
+  openapi:
+    url: ${OPENAPI_URL:http://localhost:8080/v3/api-docs}
