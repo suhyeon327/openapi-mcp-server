@@ -24,7 +24,7 @@ public class SwaggerTools {
         this.openApiParser = openApiParser;
     }
 
-    // 전체 API 목록 조회
+    // 전체 API 목록
     @McpTool(
             name = "list_apis",
             description = "MedFlow의 OpenAPI 문서에서 전체 API 목록을 조회합니다."
@@ -53,7 +53,7 @@ public class SwaggerTools {
         return result.toString();
     }
 
-    // 경로, 메서드, 설명, 태그를 기준으로 API 검색
+    // 키워드 기반 API 검색
     @McpTool(
             name = "search_api",
             description = "키워드로 MedFlow의 API를 검색합니다. API 경로, HTTP Method, 요약, 설명, 태그를 검색합니다."
@@ -96,7 +96,7 @@ public class SwaggerTools {
                 .collect(Collectors.joining("\n\n"));
     }
 
-    // API 상세 정보 조회
+    // API 전체 상세 명세
     @McpTool(
             name = "get_api_detail",
             description = "HTTP Method와 API 경로를 이용해 MedFlow API의 상세 명세를 조회합니다. 파라미터, 요청 본문, 응답 정보를 반환합니다."
@@ -123,4 +123,57 @@ public class SwaggerTools {
         );
     }
 
+    // 요청 DTO 및 파라미터
+    @McpTool(
+            name = "get_request_schema",
+            description = "특정 API의 Request Body와 요청 DTO 구조를 조회합니다."
+    )
+    public String getRequestSchema(
+            @McpToolParam(
+                    description = "HTTP Method (GET, POST, PUT, PATCH, DELETE 등)",
+                    required = true
+            )
+            String method,
+
+            @McpToolParam(
+                    description = "조회할 API 경로",
+                    required = true
+            )
+            String path
+    ) {
+        String openApiJson = openApiLoader.load();
+
+        return openApiParser.getRequestSchema(
+                openApiJson,
+                method,
+                path
+        );
+    }
+
+    // 응답 상태 코드 및 DTO
+    @McpTool(
+            name = "get_response_schema",
+            description = "특정 API의 응답 상태 코드와 Response DTO 구조를 조회합니다."
+    )
+    public String getResponseSchema(
+            @McpToolParam(
+                    description = "HTTP Method (GET, POST, PUT, PATCH, DELETE 등)",
+                    required = true
+            )
+            String method,
+
+            @McpToolParam(
+                    description = "조회할 API 경로",
+                    required = true
+            )
+            String path
+    ) {
+        String openApiJson = openApiLoader.load();
+
+        return openApiParser.getResponseSchema(
+                openApiJson,
+                method,
+                path
+        );
+    }
 }

@@ -103,6 +103,86 @@ public class OpenApiParser {
         }
     }
 
+    // Request Schema 조회
+    public String getRequestSchema(
+            String openApiJson,
+            String method,
+            String path
+    ) {
+        try {
+            JsonNode root = jsonMapper.readTree(openApiJson);
+
+            JsonNode operation = root
+                    .path("paths")
+                    .path(path)
+                    .path(method.toLowerCase());
+
+            if (!operation.isObject()) {
+                return "해당 API를 찾을 수 없습니다: "
+                        + method.toUpperCase() + " " + path;
+            }
+
+            JsonNode requestBody = operation.path("requestBody");
+
+            if (!requestBody.isObject()) {
+                return "요청 본문이 정의되어 있지 않습니다.";
+            }
+
+            JsonNode resolved = resolveRefs(
+                    requestBody,
+                    root,
+                    new HashSet<>()
+            );
+
+            return resolved.toPrettyString();
+
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Request Schema 조회에 실패했습니다.", e
+            );
+        }
+    }
+
+    // Response Schema 조회
+    public String getResponseSchema(
+            String openApiJson,
+            String method,
+            String path
+    ) {
+        try {
+            JsonNode root = jsonMapper.readTree(openApiJson);
+
+            JsonNode operation = root
+                    .path("paths")
+                    .path(path)
+                    .path(method.toLowerCase());
+
+            if (!operation.isObject()) {
+                return "해당 API를 찾을 수 없습니다: "
+                        + method.toUpperCase() + " " + path;
+            }
+
+            JsonNode responses = operation.path("responses");
+
+            if (!responses.isObject()) {
+                return "응답 정보가 정의되어 있지 않습니다.";
+            }
+
+            JsonNode resolved = resolveRefs(
+                    responses,
+                    root,
+                    new HashSet<>()
+            );
+
+            return resolved.toPrettyString();
+
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Response Schema 조회에 실패했습니다.", e
+            );
+        }
+    }
+
     private JsonNode resolveRefs(
             JsonNode node,
             JsonNode root,
