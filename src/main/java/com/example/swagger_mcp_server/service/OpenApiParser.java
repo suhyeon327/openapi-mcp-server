@@ -2,12 +2,13 @@ package com.example.swagger_mcp_server.service;
 
 import com.example.swagger_mcp_server.model.ApiEndpoint;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JsonPointer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 // OpenAPI JSON 파싱
 @Service
@@ -69,7 +70,7 @@ public class OpenApiParser {
     }
 
     // 상세 조회
-    public String getApiDetail(
+    public String resolveApiDetail(
             String openApiJson,
             String method,
             String path
@@ -87,13 +88,85 @@ public class OpenApiParser {
                         + method.toUpperCase() + " " + path;
             }
 
-            return operation.toPrettyString();
+            JsonNode resolved = resolveRefs(
+                    operation,
+                    root,
+                    new HashSet<>()
+            );
+
+            return resolved.toPrettyString();
 
         } catch (Exception e) {
             throw new IllegalArgumentException(
-                    "API 상세 정보 조회에 실패했습니다.", e
+                    "API 참조 해석에 실패했습니다.", e
             );
         }
     }
 
+    private JsonNode resolveRefs(
+            JsonNode node,
+            JsonNode root,
+            Set<String> resolvingRefs
+    ) {
+        if (node.isObject()) {
+
+            JsonNode refNode = node.get("$ref");
+
+            if (refNode != null && refNode.isTextual()) {
+                String ref = refNode.asString();
+
+                if (!ref.startsWith("#/")) {
+                    return node;
+                }
+
+                // 순환 참조 확인
+                if (resolvingRefs.contains(ref)) {
+                    return node;
+                }
+
+                // 실제 참조 대상 찾기
+                JsonNode target = root.at(
+                        JsonPointer.compile(ref.substring(1))
+                );
+
+                if (target.isMissingNode()) {
+                    return node;
+                }
+
+                // 현재까지 처리한 참조 경로 기록
+                Set<String> nextRefs = new HashSet<>(resolvingRefs);
+                nextRefs.add(ref);
+
+                return resolveRefs(target, root, nextRefs);
+            }
+
+            ObjectNode result = jsonMapper.createObjectNode();   // 새로운 빈 JSON 객체 생성
+
+            Iterator<Map.Entry<String, JsonNode>> fields =
+                    node.properties().iterator();
+
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> field = fields.next();
+
+                result.set(
+                        field.getKey(),
+                        resolveRefs(field.getValue(), root, resolvingRefs)
+                );
+            }
+
+            return result;
+        }
+
+        if (node.isArray()) {
+            ArrayNode result = jsonMapper.createArrayNode();
+
+            for (JsonNode item : node) {
+                result.add(resolveRefs(item, root, resolvingRefs));
+            }
+
+            return result;
+        }
+
+        return node;
+    }
 }

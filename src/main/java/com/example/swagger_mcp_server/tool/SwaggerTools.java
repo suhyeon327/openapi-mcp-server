@@ -116,7 +116,7 @@ public class SwaggerTools {
     ) {
         String openApiJson = openApiLoader.load();
 
-        return openApiParser.getApiDetail(
+        return openApiParser.resolveApiDetail(
                 openApiJson,
                 method,
                 path
