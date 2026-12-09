@@ -67,4 +67,33 @@ public class OpenApiParser {
             );
         }
     }
+
+    // 상세 조회
+    public String getApiDetail(
+            String openApiJson,
+            String method,
+            String path
+    ) {
+        try {
+            JsonNode root = jsonMapper.readTree(openApiJson);
+
+            JsonNode operation = root
+                    .path("paths")
+                    .path(path)
+                    .path(method.toLowerCase());
+
+            if (!operation.isObject()) {
+                return "해당 API를 찾을 수 없습니다: "
+                        + method.toUpperCase() + " " + path;
+            }
+
+            return operation.toPrettyString();
+
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "API 상세 정보 조회에 실패했습니다.", e
+            );
+        }
+    }
+
 }

@@ -24,6 +24,7 @@ public class SwaggerTools {
         this.openApiParser = openApiParser;
     }
 
+    // 전체 API 목록 조회
     @McpTool(
             name = "list_apis",
             description = "MedFlow의 OpenAPI 문서에서 전체 API 목록을 조회합니다."
@@ -52,7 +53,7 @@ public class SwaggerTools {
         return result.toString();
     }
 
-
+    // 경로, 메서드, 설명, 태그를 기준으로 API 검색
     @McpTool(
             name = "search_api",
             description = "키워드로 MedFlow의 API를 검색합니다. API 경로, HTTP Method, 요약, 설명, 태그를 검색합니다."
@@ -93,6 +94,33 @@ public class SwaggerTools {
                                 + "\nTags: " + endpoint.tags()
                 )
                 .collect(Collectors.joining("\n\n"));
+    }
+
+    // API 상세 정보 조회
+    @McpTool(
+            name = "get_api_detail",
+            description = "HTTP Method와 API 경로를 이용해 MedFlow API의 상세 명세를 조회합니다. 파라미터, 요청 본문, 응답 정보를 반환합니다."
+    )
+    public String getApiDetail(
+            @McpToolParam(
+                    description = "HTTP Method (GET, POST, PUT, PATCH, DELETE 등)",
+                    required = true
+            )
+            String method,
+
+            @McpToolParam(
+                    description = "조회할 API 경로 (예: /api/members)",
+                    required = true
+            )
+            String path
+    ) {
+        String openApiJson = openApiLoader.load();
+
+        return openApiParser.getApiDetail(
+                openApiJson,
+                method,
+                path
+        );
     }
 
 }
