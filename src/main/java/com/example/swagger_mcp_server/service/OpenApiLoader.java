@@ -24,11 +24,7 @@ public class OpenApiLoader {
     }
 
     public String load() {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(openApiUrl))
-                .header("Accept", "application/json")
-                .GET()
-                .build();
+        HttpRequest request = buildRequest();
 
         try {
             HttpResponse<String> response = httpClient.send(
@@ -53,6 +49,20 @@ public class OpenApiLoader {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
                     "OpenAPI 문서 조회가 중단되었습니다.", e
+            );
+        }
+    }
+
+    private HttpRequest buildRequest() {
+        try {
+            return HttpRequest.newBuilder()
+                    .uri(URI.create(openApiUrl))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalStateException(
+                    "OpenAPI 문서 URL 형식이 올바르지 않습니다: " + openApiUrl, e
             );
         }
     }
