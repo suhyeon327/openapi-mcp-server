@@ -52,7 +52,7 @@ OpenAPI 명세에서는 DTO 구조를 `$ref`로 참조하는 경우가 많습니
 flowchart LR
     A[Claude Code] <-->|MCP / STDIO| B[Swagger MCP Server]
     B --> C[OpenApiLoader]
-    C -->|HTTP GET| D[/v3/api-docs]
+    C -->|HTTP GET| D["/v3/api-docs"]
     B --> E[OpenApiParser]
     E --> F[JSON Parsing]
     F --> G[API Search / Schema Resolution]
